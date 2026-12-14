@@ -66,6 +66,12 @@ resource "google_sql_database_instance" "db_instance" {
       name  = "log_min_duration_statement"
       value = "200"
     }
+    // Imports of the replicated chouette dump (thousands of tables across referential schemas) exhaust the
+    // default lock table (64) since the Dec 2026 Cloud SQL maintenance. Changing this flag restarts the instance.
+    database_flags {
+      name  = "max_locks_per_transaction"
+      value = "1024"
+    }
     insights_config {
       query_insights_enabled = true
       query_string_length    = 4500
