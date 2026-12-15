@@ -72,17 +72,17 @@ jobs:
   docker-build:
           if: github.repository_owner == 'entur' && github.event_name == 'push' && github.ref == 'refs/heads/rutebanken_develop'
           needs: [ maven-verify ]
-          uses: entur/gha-docker/.github/workflows/build.yml@v1.12.0
+          uses: entur/gha-docker/.github/workflows/build.yml@v1
           with:
             build_artifact_name: artifact
             build_artifact_path: ~
   docker-push:
           needs: [ docker-build ]
-          uses: entur/gha-docker/.github/workflows/push.yml@v1.12.0
+          uses: entur/gha-docker/.github/workflows/push.yml@v1
 
 
   helm-lint:
-    uses: entur/gha-helm/.github/workflows/lint.yml@v1.7.0
+    uses: entur/gha-helm/.github/workflows/lint.yml@v1
     with:
       environment: dev
 
@@ -90,7 +90,7 @@ jobs:
   deploy-dev:
     if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && github.ref == 'refs/heads/rutebanken_develop' }}
     needs: [ helm-lint, docker-push ]
-    uses: entur/gha-helm/.github/workflows/deploy.yml@v1.7.0
+    uses: entur/gha-helm/.github/workflows/deploy.yml@v1
     with:
       environment: dev
       image: ${{ needs.docker-push.outputs.image_name }}:${{ needs.docker-push.outputs.image_tag}}
@@ -114,7 +114,7 @@ jobs:
   deploy-tst:
     if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && github.ref == 'refs/heads/rutebanken_develop' }}
     needs: [ approval-tst, docker-push ]
-    uses: entur/gha-helm/.github/workflows/deploy.yml@v1.7.0
+    uses: entur/gha-helm/.github/workflows/deploy.yml@v1
     with:
       environment: tst
       image: ${{ needs.docker-push.outputs.image_name }}:${{ needs.docker-push.outputs.image_tag}}
@@ -138,7 +138,7 @@ jobs:
   deploy-prd:
     if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && github.ref == 'refs/heads/rutebanken_develop' }}
     needs: [ approval-prd, docker-push ]
-    uses: entur/gha-helm/.github/workflows/deploy.yml@v1.7.0
+    uses: entur/gha-helm/.github/workflows/deploy.yml@v1
     with:
       environment: prd
       image: ${{ needs.docker-push.outputs.image_name }}:${{ needs.docker-push.outputs.image_tag}}
