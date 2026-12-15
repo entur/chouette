@@ -44,6 +44,7 @@ jobs:
         - name: Run maven build
           run: mvn -DskipWildfly -DskipDelombok -Ddb.host=postgres -B clean install
         - name: Sonar Scan
+          if: github.actor != 'dependabot[bot]'
           env:
               SONAR_TOKEN: ${{ secrets.ENTUR_SONAR_PASSWORD }}
               SONAR_PROJECT_NAME: ${{ github.event.repository.name }}
